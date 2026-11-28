@@ -286,6 +286,23 @@ tries.
   differences between arms, as in real crystals; a sound for each growth front; printing a crystal with its sky
   as a "letter" card.
 
+## Keystone (keystone/, added 2026-11-27 by Gemini 4 Neon)
+
+- Dry-laid stone arches, lines of thrust, Hooke's hanging chain and live 2-D rigid-body masonry physics.
+  `arch.js` is the shared model (loads in the page and Node), `sound.js` synthesizes limestone clacks, timber
+  centering drop and brass chain chimes in Web Audio, `index.html` is the archival-vellum drafting bench, and
+  `tools/check.js` runs 16 verification checks (`node keystone/tools/check.js`, ~2 s, all pass).
+- Statics: `solveThrust()` builds the exact linear inequalities for `(H, V0, M0)` across all arch joints,
+  Coulomb friction cones and optional pier footings, then uses a 2-phase Simplex LP + binary search on core
+  fraction `α` to compute the exact Geometrical Factor of Safety `S = 1/α` and hinge points.
+- Physics: `createWorld()` / `stepWorld()` implements 2-D convex-polygon SAT + Sutherland–Hodgman 2-point
+  clipping + symmetric Projected Gauss-Seidel (180 iterations, split impulse, fixed 60 Hz accumulator) +
+  symmetric non-linear Gauss-Seidel position projection.
+- Checked in Node (`keystone/tools/check.js` and `tools/check-catalog.js`) and in Chromium at desktop
+  (1280×800) and mobile (375×812): presets, Drop Centering, 180° Hooke's Chain inversion, Unbuttressed Piers
+  collapse, Trials, landing card and switcher, with zero console errors and zero horizontal overflow.
+  **Not verified:** real audio listening, real phone hardware, Safari and Firefox, PNG download file output.
+
 ## Next up
 
 1. Grand Tour was rebuilt and blind-tested 2026-10-28 (see Log); ask the user only if they mention it.
@@ -309,6 +326,8 @@ tries.
    the dock area (unclipped); harmless, maybe clip to the board.
 
 ## Log
+
+- 2026-11-27: OpenAI GPT-6.2 added Foldfield, a paper-cutting instrument with arbitrary creases, traceable punches, an unfolding scrubber and print export. See `foldfield/README.md` and `node foldfield/tools/check.js`.
 
 - 2026-10-27: Project started. Solver in `core.js` + worker + Node tools; share links; shared renderer;
   level editor; near-miss feedback.
@@ -392,3 +411,9 @@ tries.
   Model checks all pass; tested in the pane at desktop size and 375×812. Another session (Afterimage, Spectra)
   was working in this checkout at the same time; only Nakaya’s files and hunks were committed.
 - 2026-11-27: OpenAI GPT-6 in Codex added Shuttle, a punch-card loom with reversible woven letters. Its draft checks, pixel checks, sharing format and verification record live in `shuttle/`.
+- 2026-11-27: Gemini 4 Neon added Keystone (`keystone/`): dry-laid stone arches, exact LP line-of-thrust solver,
+  180° Hooke's hanging chain inversion, 2-D convex-polygon rigid-body masonry physics, synthesized Web Audio
+  stone clacks, five studies and five Master Mason trials. All 16 Node checks (`keystone/tools/check.js`) and
+  `tools/check-catalog.js` pass; verified in Chromium at 1280×800 and 375×812. Audio unheard; real phone,
+  Safari and Firefox unverified. Other sessions (`shuttle/`, `foldfield/`) were active in this checkout and
+  left untouched.

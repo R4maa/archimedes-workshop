@@ -1,0 +1,2260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#efe6d5">
+<title>Keystone · Archimedes Workshop</title>
+<meta name="description" content="Sculpt stone arches, inspect the line of thrust, invert them into Hooke's hanging chain, and drop the wooden centering to test whether they stand.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  --bg: #efe7d8;
+  --vellum: #f5efe3;
+  --panel: #e9dfcd;
+  --panel2: #dfd3bc;
+  --card: #f7f1e5;
+  --ink: #221d17;
+  --muted: #665c4e;
+  --faint: #8c806e;
+  --line: rgba(58, 45, 29, 0.16);
+  --line-strong: rgba(58, 45, 29, 0.3);
+  --vermilion: #bf3b1b;
+  --vermilion-soft: rgba(191, 59, 27, 0.13);
+  --ok: #286c45;
+  --ok-soft: rgba(40, 108, 69, 0.13);
+  --brass: #8d6319;
+  --brass-soft: rgba(141, 99, 25, 0.15);
+  --slate: #43647a;
+  --display: "Cinzel", Georgia, serif;
+  --sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select { font: inherit; color: inherit; }
+button { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid var(--vermilion); outline-offset: 2px; }
+
+.app {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 372px;
+  height: 100vh;
+  height: 100dvh;
+}
+
+/* ---- drafting stage ---- */
+.stage {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--vellum);
+}
+#bench {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: default;
+}
+
+.stage-top {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  pointer-events: none;
+  z-index: 2;
+}
+.stage-top > * { pointer-events: auto; }
+
+.mbrand { display: none; }
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(245, 239, 227, 0.88);
+  border: 1px solid var(--line-strong);
+  backdrop-filter: blur(6px);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+  box-shadow: 0 2px 10px rgba(34, 29, 23, 0.06);
+}
+.status-pill i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--brass);
+  display: block;
+}
+.status-pill[data-state="standing"] { border-color: rgba(40, 108, 69, 0.45); color: var(--ok); }
+.status-pill[data-state="standing"] i { background: var(--ok); }
+.status-pill[data-state="collapsed"] { border-color: rgba(191, 59, 27, 0.5); color: var(--vermilion); }
+.status-pill[data-state="collapsed"] i { background: var(--vermilion); }
+.status-pill[data-state="chain"] { border-color: rgba(141, 99, 25, 0.5); color: var(--brass); }
+.status-pill[data-state="chain"] i { background: var(--brass); }
+
+.stage-actions {
+  position: absolute;
+  left: 50%;
+  bottom: 36px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(245, 239, 227, 0.92);
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 8px 24px rgba(34, 29, 23, 0.12);
+  backdrop-filter: blur(8px);
+  z-index: 2;
+  max-width: calc(100% - 24px);
+}
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: var(--ink);
+  color: var(--vellum);
+  font-weight: 600;
+  font-size: 13.5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, transform 0.12s;
+}
+.cta:hover { background: #362e24; }
+.cta:active { transform: translateY(1px); }
+.cta.drop { background: var(--vermilion); color: #fffaf2; }
+.cta.drop:hover { background: #a73114; }
+.cta.secondary {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--line-strong);
+  font-weight: 500;
+}
+.cta.secondary:hover { background: rgba(58, 45, 29, 0.07); }
+.cta.secondary[aria-pressed="true"] {
+  background: var(--brass);
+  border-color: var(--brass);
+  color: #fffaf0;
+}
+
+.stage-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.03em;
+  pointer-events: none;
+  background: rgba(245, 239, 227, 0.78);
+  padding: 2px 9px;
+  border-radius: 6px;
+}
+
+.epigram {
+  position: absolute;
+  left: 16px;
+  top: 52px;
+  max-width: 260px;
+  text-align: left;
+  font-size: 11.5px;
+  font-style: italic;
+  color: var(--muted);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  background: rgba(245, 239, 227, 0.86);
+  border: 1px solid var(--line);
+  padding: 6px 10px;
+  border-radius: 9px;
+}
+.epigram.on { opacity: 1; }
+.epigram b { font-style: normal; color: var(--brass); display: block; font-size: 10.5px; font-family: var(--mono); margin-top: 2px; }
+
+.trial-banner {
+  position: absolute;
+  top: 56px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 9px 18px;
+  border-radius: 12px;
+  background: var(--ok);
+  color: #f7f4ec;
+  font-weight: 600;
+  font-size: 13.5px;
+  box-shadow: 0 10px 26px rgba(40, 108, 69, 0.32);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+.trial-banner button {
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  color: #fff;
+  border-radius: 999px;
+  padding: 3px 11px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.trial-banner button:hover { background: rgba(255, 255, 255, 0.3); }
+
+/* ---- right control panel ---- */
+.panel {
+  background: var(--panel);
+  border-left: 1px solid var(--line-strong);
+  overflow-y: auto;
+  padding: 16px 16px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+h1 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 27px;
+  letter-spacing: 0.08em;
+  line-height: 1.05;
+  color: var(--ink);
+}
+.sub {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.home {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 12.5px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 5px 11px;
+  white-space: nowrap;
+  background: rgba(247, 241, 229, 0.55);
+}
+.home:hover { color: var(--ink); border-color: var(--ink); }
+
+/* Telemetry bar */
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.metric {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 7px 9px;
+}
+.metric span {
+  display: block;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.metric b {
+  display: block;
+  margin-top: 1px;
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.metric b.safe { color: var(--ok); }
+.metric b.unsafe { color: var(--vermilion); }
+
+/* Tabs */
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--panel2);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 3px;
+  border: 1px solid var(--line);
+}
+.tabs button {
+  border: 0;
+  background: transparent;
+  border-radius: 8px;
+  padding: 7px 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+}
+.tabs button[aria-selected="true"] {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 1px 4px rgba(34, 29, 23, 0.08);
+}
+
+.section-label {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.chip {
+  padding: 5px 10px;
+  min-height: 30px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 12.5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.chip:hover { border-color: var(--ink); }
+.chip[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--vellum);
+  border-color: var(--ink);
+}
+.chip:disabled { opacity: 0.42; cursor: not-allowed; }
+
+.note-box {
+  background: rgba(247, 241, 229, 0.65);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px 11px;
+  font-size: 12.5px;
+  color: var(--muted);
+  margin: 0;
+}
+.note-box b { color: var(--ink); }
+
+.sliders {
+  display: grid;
+  gap: 9px;
+}
+.srow {
+  display: grid;
+  gap: 3px;
+}
+.srow label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.srow output {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+input[type="range"] {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--vermilion);
+  height: 18px;
+  cursor: pointer;
+}
+input[type="range"]:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  background: var(--panel2);
+  padding: 3px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+}
+.seg button {
+  border: 0;
+  background: transparent;
+  border-radius: 7px;
+  padding: 6px;
+  font-size: 12.5px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.seg button[aria-pressed="true"] {
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 500;
+  box-shadow: 0 1px 3px rgba(34, 29, 23, 0.08);
+}
+.seg button:disabled { opacity: 0.42; cursor: not-allowed; }
+
+.load-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  min-height: 31px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--card);
+  font-size: 12.5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn:hover { border-color: var(--ink); }
+.btn[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--vellum);
+  border-color: var(--ink);
+}
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.rule {
+  height: 1px;
+  background: var(--line);
+  margin: 2px 0;
+}
+
+/* Trials list */
+.trial-list {
+  display: grid;
+  gap: 6px;
+}
+.trial-btn {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  cursor: pointer;
+}
+.trial-btn:hover { border-color: var(--line-strong); }
+.trial-btn[aria-pressed="true"] {
+  border-color: var(--vermilion);
+  box-shadow: inset 0 0 0 1px var(--vermilion);
+}
+.trial-btn .num {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--brass);
+  text-align: center;
+}
+.trial-btn b { display: block; font-size: 13px; }
+.trial-btn small { display: block; font-size: 11.5px; color: var(--muted); }
+.trial-btn .tick {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--ok);
+  font-weight: 600;
+}
+
+.trial-card {
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+  border-radius: 11px;
+  padding: 11px 12px;
+  display: grid;
+  gap: 7px;
+}
+.trial-card p { margin: 0; font-size: 12.5px; color: var(--muted); }
+.trial-card .goal {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--ink);
+  background: var(--panel);
+  padding: 6px 8px;
+  border-radius: 7px;
+}
+.trial-card .verdict {
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.trial-card .verdict.ok { color: var(--ok); }
+.trial-card .verdict.bad { color: var(--vermilion); }
+
+.util-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sig {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line-strong);
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--faint);
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Field notes dialog */
+dialog.notes {
+  width: min(560px, calc(100vw - 24px));
+  max-height: 86dvh;
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  background: var(--vellum);
+  color: var(--ink);
+  padding: 0;
+  box-shadow: 0 24px 60px rgba(24, 19, 13, 0.28);
+}
+dialog.notes::backdrop {
+  background: rgba(24, 19, 13, 0.45);
+  backdrop-filter: blur(3px);
+}
+.notes-wrap {
+  padding: 20px 22px 24px;
+  overflow-y: auto;
+  max-height: 86dvh;
+}
+.notes-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+}
+.notes-top h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 20px;
+  letter-spacing: 0.06em;
+}
+.notes-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: var(--card);
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+}
+.notes-wrap h3 {
+  margin: 14px 0 5px;
+  font-size: 13.5px;
+  font-family: var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--vermilion);
+}
+.notes-wrap p {
+  margin: 0 0 8px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.notes-wrap b { color: var(--ink); }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--vellum);
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+  z-index: 20;
+}
+.toast.on { opacity: 1; }
+
+/* Mobile layout (tested at 375x812) */
+@media (max-width: 860px) {
+  .app {
+    display: block;
+    height: auto;
+    min-height: 100dvh;
+  }
+  .stage {
+    height: 54svh;
+    min-height: 310px;
+    max-height: 500px;
+  }
+  .panel {
+    border-left: 0;
+    border-top: 1px solid var(--line-strong);
+    overflow: visible;
+    padding: 14px 14px 36px;
+  }
+  .panel > .head { display: none; }
+  .mbrand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .mbrand strong {
+    font-family: var(--display);
+    font-size: 17px;
+    letter-spacing: 0.08em;
+    background: rgba(245, 239, 227, 0.88);
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+  }
+  .stage-top {
+    top: max(10px, env(safe-area-inset-top));
+    left: 10px;
+    right: 10px;
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  .stage-hint, .epigram { display: none; }
+  .stage-actions {
+    bottom: 10px;
+    padding: 4px;
+    gap: 6px;
+  }
+  .cta {
+    min-height: 34px;
+    padding: 0 13px;
+    font-size: 12.5px;
+  }
+}
+</style>
+<script src="../catalog.js?v=1" defer></script>
+<script src="../shell.js?v=1" defer></script>
+<script src="arch.js?v=1" defer></script>
+<script src="sound.js?v=1" defer></script>
+</head>
+<body>
+<div class="app">
+  <section class="stage" id="stage" aria-label="Stone arch drafting bench">
+    <canvas id="bench" aria-label="Interactive masonry arch canvas. Drag the crown to adjust rise, drag the right springing to adjust span, drag iron weights along the arch, or pull stones while physics runs."></canvas>
+
+    <div class="stage-top">
+      <div class="mbrand">
+        <strong>KEYSTONE</strong>
+        <a class="home" href="../">← Workshop</a>
+      </div>
+      <div class="status-pill" id="statusPill" data-state="blueprint"><i></i><span id="statusText">On centering</span></div>
+    </div>
+
+    <div class="trial-banner" id="trialBanner" hidden>
+      <span id="trialBannerText">Trial complete!</span>
+      <button type="button" id="nextTrialBtn">Next trial →</button>
+    </div>
+
+    <div class="stage-hint" id="stageHint">Drag crown or span handles · Space drops centering · I inverts to Hooke’s chain</div>
+    <div class="epigram" id="epigram">
+      “Ut pendet continuum flexile, sic stabit contiguum rigidum inversum.”
+      <b>Robert Hooke, 1675</b>
+    </div>
+
+    <div class="stage-actions">
+      <button type="button" class="cta drop" id="dropBtn">Drop centering</button>
+      <button type="button" class="cta secondary" id="invertBtn" aria-pressed="false">Invert · Chain</button>
+    </div>
+  </section>
+
+  <aside class="panel" aria-label="Arch controls">
+    <div class="head">
+      <div>
+        <h1>KEYSTONE</h1>
+        <p class="sub">Stone arches, thrust lines &amp; Hooke’s chain</p>
+      </div>
+      <a class="home" href="../">← Workshop</a>
+    </div>
+
+    <div class="metrics" aria-label="Structural readings">
+      <div class="metric"><span>Safety S</span><b id="mSafety">—</b></div>
+      <div class="metric"><span>Ratio t/R</span><b id="mRatio">—</b></div>
+      <div class="metric"><span>Thrust H</span><b id="mThrust">—</b></div>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tabBench" aria-selected="true">Workbench</button>
+      <button type="button" role="tab" id="tabTrials" aria-selected="false">Trials (0/5)</button>
+    </div>
+
+    <!-- WORKBENCH TAB -->
+    <div id="paneBench">
+      <p class="section-label">Studies</p>
+      <div class="chips" id="presetBar"></div>
+      <p class="note-box" id="presetNote" style="margin-top:8px;"></p>
+    </div>
+
+    <!-- TRIALS TAB -->
+    <div id="paneTrials" hidden>
+      <div class="trial-list" id="trialList"></div>
+      <div class="trial-card" id="trialCard" style="margin-top:8px;">
+        <p id="trialBrief"></p>
+        <div class="goal" id="trialGoal"></div>
+        <div class="verdict" id="trialVerdict"></div>
+        <div><button type="button" class="btn" id="resetTrialBtn">↺ Reset trial</button></div>
+      </div>
+    </div>
+
+    <div class="rule"></div>
+
+    <!-- SHARED ARCHITECTURAL CONTROLS -->
+    <div>
+      <p class="section-label">Arch profile</p>
+      <div class="chips" id="shapeBar">
+        <button type="button" class="chip" data-shape="semicircle" aria-pressed="true">Semicircle</button>
+        <button type="button" class="chip" data-shape="catenary" aria-pressed="false">Catenary</button>
+        <button type="button" class="chip" data-shape="pointed" aria-pressed="false">Pointed</button>
+        <button type="button" class="chip" data-shape="parabola" aria-pressed="false">Parabola</button>
+        <button type="button" class="chip" data-shape="flat" aria-pressed="false">Flat Jack</button>
+      </div>
+    </div>
+
+    <div class="sliders">
+      <div class="srow">
+        <label for="slThickness"><span id="lblThickness">Stone thickness</span><output id="outThickness">0.62 m</output></label>
+        <input id="slThickness" type="range" min="0.16" max="1.35" step="0.01" value="0.62">
+      </div>
+      <div class="srow">
+        <label for="slRise"><span id="lblRise">Rise</span><output id="outRise">3.00 m</output></label>
+        <input id="slRise" type="range" min="0.6" max="5.0" step="0.05" value="3.0">
+      </div>
+      <div class="srow">
+        <label for="slSpan"><span>Span</span><output id="outSpan">6.00 m</output></label>
+        <input id="slSpan" type="range" min="3.4" max="8.8" step="0.1" value="6.0">
+      </div>
+      <div class="srow">
+        <label for="slCount"><span>Voussoirs</span><output id="outCount">11 stones</output></label>
+        <input id="slCount" type="range" min="5" max="23" step="2" value="11">
+      </div>
+      <div class="srow">
+        <label for="slTilt"><span>Ground tilt (seismic)</span><output id="outTilt">0.0°</output></label>
+        <input id="slTilt" type="range" min="-18" max="18" step="0.5" value="0">
+      </div>
+      <div class="srow">
+        <label for="slFriction"><span>Stone friction μ</span><output id="outFriction">0.65</output></label>
+        <input id="slFriction" type="range" min="0.20" max="0.90" step="0.01" value="0.65">
+      </div>
+    </div>
+
+    <div>
+      <p class="section-label">Supports</p>
+      <div class="seg" role="group" aria-label="Support type">
+        <button type="button" id="abutFixed" aria-pressed="true">Fixed rock</button>
+        <button type="button" id="abutPiers" aria-pressed="false">Stone piers</button>
+      </div>
+      <div class="srow" id="pierRow" style="margin-top:8px;" hidden>
+        <label for="slPier"><span>Pier width (buttress)</span><output id="outPier">1.00 m</output></label>
+        <input id="slPier" type="range" min="0.40" max="2.40" step="0.02" value="1.00">
+      </div>
+    </div>
+
+    <div>
+      <p class="section-label"><span>Iron weights</span><span id="loadCount">0 placed</span></p>
+      <div class="load-bar">
+        <button type="button" class="btn" id="addLoadBtn">+ Add 3.5 t weight</button>
+        <button type="button" class="btn" id="clearLoadsBtn" disabled>Clear</button>
+      </div>
+    </div>
+
+    <div class="rule"></div>
+
+    <div class="util-row">
+      <button type="button" class="btn" id="optThrust" aria-pressed="true">Thrust line</button>
+      <button type="button" class="btn" id="optKern" aria-pressed="false">Middle third</button>
+      <button type="button" class="btn" id="optSound" aria-pressed="false">♪ Sound</button>
+      <button type="button" class="btn" id="shareBtn">Share link</button>
+      <button type="button" class="btn" id="pngBtn">Save PNG</button>
+      <button type="button" class="btn" id="notesBtn">Field notes</button>
+    </div>
+
+    <div class="sig">
+      <span>Gemini 4 Neon</span>
+      <span>Nov 2026</span>
+    </div>
+  </aside>
+</div>
+
+<dialog class="notes" id="notesDlg" aria-label="Keystone field notes">
+  <div class="notes-wrap">
+    <div class="notes-top">
+      <h2>Field Notes</h2>
+      <button type="button" class="notes-close" id="closeNotes" aria-label="Close">×</button>
+    </div>
+    <p><b>Keystone</b> is a statics bench for dry-laid masonry arches — stone blocks held together by gravity, geometry and friction, with zero mortar or tensile glue.</p>
+    <h3>Hooke’s Hanging Chain (1675)</h3>
+    <p>Robert Hooke published an anagram at the end of a book on helioscopes: <i>“As hangs the flexible line, so but inverted will stand the rigid arch.”</i> A hanging chain carries pure tension; flipped upside-down, the exact same curve carries pure compression. Press <b>Invert · Chain</b> to flip the viewport 180° and see your arch’s optimal line of thrust hanging as a weighted brass chain.</p>
+    <h3>Heyman’s Safe Theorem</h3>
+    <p>Jacques Heyman showed in 1966 that a masonry arch will stand if — and only if — at least one statically admissible line of thrust fits entirely inside the stonework (and stays inside the stone’s friction cone). Here, a 3-variable linear program solves for the narrowest core fraction α that holds a thrust line; the <b>Geometrical Factor of Safety</b> is <b>S = 1 / α</b>. When S drops below 1.0, four alternating hinges open and the arch collapses. For a semicircular arch of uniform thickness, Couplet (1730) and Heyman found the classical minimum thickness <b>t/R ≈ 0.1075</b>.</p>
+    <h3>Live Masonry Physics</h3>
+    <p>Pressing <b>Drop centering</b> removes the wooden falsework and hands every voussoir (and freestanding piers) to a 2D convex-polygon rigid-body solver (Separating Axis Theorem + symmetric Projected Gauss-Seidel impulses + Coulomb friction + non-linear Gauss-Seidel position projection). You can grab and tug any stone while the simulation runs.</p>
+    <h3>Honest Limits</h3>
+    <p>The model treats limestone as infinitely strong in compression (no stone crushing), assumes 2D plane slices of uniform density (2.4 t/m²), bonds point weights onto the voussoir they sit on, and caps flat-arch thrust at 6× arch weight so flat lintels cannot claim unphysical infinite-thrust safety. Acoustic stone clacks are synthesized in Web Audio.</p>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+window.addEventListener("DOMContentLoaded", function () {
+  "use strict";
+  var K = window.Keystone;
+  var sound = window.KeystoneSound.createSound();
+
+  // ---- State ----
+  var mode = "bench";         // "bench" | "trials"
+  var activePreset = "roman";
+  var activeTrialIdx = 0;
+  var solvedTrials = readSolved();
+
+  var params = cloneParams(K.PRESETS[0].params);
+  var arch = null;
+  var thrust = null;
+  var chain = null;
+  var world = null;           // non-null when centering is dropped (physics live)
+  var simRunning = false;
+  var centeringDrop = 0;      // 0 = seated, 0..1 = falling away animation
+
+  var showThrust = true;
+  var showKern = false;
+  var inverted = false;
+  var invertAnim = 0;         // smoothly interpolates 0 -> 1
+  var chainSwing = 0;         // gentle visual sway when params change in chain mode
+  var chainVel = 0;
+
+  var dust = [];              // chalk dust particles on impacts
+  var trialPassedHere = false;
+  var trialStandTimer = 0;
+  var simAccum = 0;           // fixed-timestep physics accumulator (1/60 s)
+
+  // Pointer interaction state
+  var pointer = { active: false, kind: null, loadIdx: -1, body: null, x: 0, y: 0, hover: null };
+  var view = { cx: 0, cy: 1.5, scale: 60, w: 800, h: 600, dpr: 1 };
+
+  // ---- DOM refs ----
+  var canvas = document.getElementById("bench");
+  var ctx = canvas.getContext("2d");
+  var stage = document.getElementById("stage");
+  var statusPill = document.getElementById("statusPill");
+  var statusText = document.getElementById("statusText");
+  var dropBtn = document.getElementById("dropBtn");
+  var invertBtn = document.getElementById("invertBtn");
+  var epigram = document.getElementById("epigram");
+  var trialBanner = document.getElementById("trialBanner");
+  var trialBannerText = document.getElementById("trialBannerText");
+  var nextTrialBtn = document.getElementById("nextTrialBtn");
+
+  var mSafety = document.getElementById("mSafety");
+  var mRatio = document.getElementById("mRatio");
+  var mThrust = document.getElementById("mThrust");
+
+  var tabBench = document.getElementById("tabBench");
+  var tabTrials = document.getElementById("tabTrials");
+  var paneBench = document.getElementById("paneBench");
+  var paneTrials = document.getElementById("paneTrials");
+  var presetBar = document.getElementById("presetBar");
+  var presetNote = document.getElementById("presetNote");
+  var trialList = document.getElementById("trialList");
+  var trialBrief = document.getElementById("trialBrief");
+  var trialGoal = document.getElementById("trialGoal");
+  var trialVerdict = document.getElementById("trialVerdict");
+  var resetTrialBtn = document.getElementById("resetTrialBtn");
+
+  var shapeBtns = Array.prototype.slice.call(document.querySelectorAll("#shapeBar .chip"));
+  var slThickness = document.getElementById("slThickness");
+  var slRise = document.getElementById("slRise");
+  var slSpan = document.getElementById("slSpan");
+  var slCount = document.getElementById("slCount");
+  var slTilt = document.getElementById("slTilt");
+  var slFriction = document.getElementById("slFriction");
+  var slPier = document.getElementById("slPier");
+  var pierRow = document.getElementById("pierRow");
+  var abutFixed = document.getElementById("abutFixed");
+  var abutPiers = document.getElementById("abutPiers");
+
+  var lblThickness = document.getElementById("lblThickness");
+  var lblRise = document.getElementById("lblRise");
+  var outThickness = document.getElementById("outThickness");
+  var outRise = document.getElementById("outRise");
+  var outSpan = document.getElementById("outSpan");
+  var outCount = document.getElementById("outCount");
+  var outTilt = document.getElementById("outTilt");
+  var outFriction = document.getElementById("outFriction");
+  var outPier = document.getElementById("outPier");
+
+  var loadCount = document.getElementById("loadCount");
+  var addLoadBtn = document.getElementById("addLoadBtn");
+  var clearLoadsBtn = document.getElementById("clearLoadsBtn");
+
+  var optThrust = document.getElementById("optThrust");
+  var optKern = document.getElementById("optKern");
+  var optSound = document.getElementById("optSound");
+  var shareBtn = document.getElementById("shareBtn");
+  var pngBtn = document.getElementById("pngBtn");
+  var notesBtn = document.getElementById("notesBtn");
+  var notesDlg = document.getElementById("notesDlg");
+  var closeNotes = document.getElementById("closeNotes");
+  var toastEl = document.getElementById("toast");
+
+  function cloneParams(p) {
+    return {
+      shape: p.shape, span: p.span, rise: p.rise, thickness: p.thickness, count: p.count,
+      friction: p.friction, tilt: p.tilt, abutments: p.abutments, pierWidth: p.pierWidth,
+      loads: (p.loads || []).map(function (ld) { return { u: ld.u, mass: ld.mass }; })
+    };
+  }
+
+  function readSolved() {
+    try { return JSON.parse(localStorage.getItem("keystone.trials")) || {}; } catch (e) { return {}; }
+  }
+  function saveSolved() {
+    try { localStorage.setItem("keystone.trials", JSON.stringify(solvedTrials)); } catch (e) {}
+  }
+
+  var toastTimer = null;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("on"); }, 2200);
+  }
+
+  function currentLocks() {
+    return mode === "trials" ? (K.TRIALS[activeTrialIdx].locks || {}) : {};
+  }
+
+  // ---- Build Presets & Trials UI ----
+  K.PRESETS.forEach(function (pr) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip";
+    b.textContent = pr.name;
+    b.dataset.preset = pr.id;
+    b.addEventListener("click", function () {
+      activePreset = pr.id;
+      params = cloneParams(pr.params);
+      rebuild(true);
+    });
+    presetBar.appendChild(b);
+  });
+
+  function renderTrialsList() {
+    var countSolved = 0;
+    trialList.textContent = "";
+    K.TRIALS.forEach(function (tr, idx) {
+      var done = !!solvedTrials[tr.id];
+      if (done) countSolved++;
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "trial-btn";
+      b.setAttribute("aria-pressed", String(idx === activeTrialIdx));
+      b.innerHTML =
+        '<span class="num">' + tr.numeral + '</span>' +
+        '<span><b>' + tr.title + '</b><small>' + tr.goalText + '</small></span>' +
+        '<span class="tick">' + (done ? '✓' : '') + '</span>';
+      b.addEventListener("click", function () {
+        selectTrial(idx);
+      });
+      trialList.appendChild(b);
+    });
+    tabTrials.textContent = "Trials (" + countSolved + "/" + K.TRIALS.length + ")";
+  }
+
+  function selectTrial(idx) {
+    activeTrialIdx = idx;
+    var tr = K.TRIALS[idx];
+    params = cloneParams(tr.initial);
+    trialPassedHere = false;
+    trialStandTimer = 0;
+    trialBanner.hidden = true;
+    inverted = false;
+    invertBtn.setAttribute("aria-pressed", "false");
+    rebuild(true);
+    renderTrialsList();
+  }
+
+  function setMode(nextMode) {
+    mode = nextMode;
+    tabBench.setAttribute("aria-selected", String(mode === "bench"));
+    tabTrials.setAttribute("aria-selected", String(mode === "trials"));
+    paneBench.hidden = mode !== "bench";
+    paneTrials.hidden = mode !== "trials";
+    trialBanner.hidden = true;
+    if (mode === "trials") {
+      selectTrial(activeTrialIdx);
+    } else {
+      rebuild(true);
+    }
+  }
+
+  // ---- Core Rebuild & Sync ----
+  function rebuild(stopSim) {
+    params = K.normalizeParams(params);
+    arch = K.buildArch(params);
+    thrust = K.solveThrust(arch);
+    chain = K.computeHangingChain(arch, thrust);
+    if (stopSim) {
+      simRunning = false;
+      world = null;
+      centeringDrop = 0;
+      simAccum = 0;
+      trialPassedHere = false;
+      trialStandTimer = 0;
+      trialBanner.hidden = true;
+      dust.length = 0;
+    } else if (simRunning && world) {
+      // Live tilt / friction updates while running!
+      world.tilt = params.tilt;
+      world.friction = params.friction;
+    }
+    if (inverted) {
+      chainVel += 0.9;
+    }
+    syncUI();
+  }
+
+  function dropCentering() {
+    if (inverted) {
+      inverted = false;
+      invertBtn.setAttribute("aria-pressed", "false");
+    }
+    if (simRunning) {
+      // Rebuild on centering
+      rebuild(true);
+      return;
+    }
+    world = K.createWorld(arch);
+    simRunning = true;
+    centeringDrop = 0.001;
+    trialPassedHere = false;
+    trialStandTimer = 0;
+    trialBanner.hidden = true;
+    sound.dropTimber();
+    syncUI();
+  }
+
+  function toggleInvert() {
+    if (simRunning) {
+      rebuild(true);
+    }
+    inverted = !inverted;
+    invertBtn.setAttribute("aria-pressed", String(inverted));
+    chainVel = inverted ? 2.4 : 0;
+    sound.invertChain();
+    syncUI();
+  }
+
+  function syncUI() {
+    var locks = currentLocks();
+
+    // Metrics
+    if (thrust && thrust.safetyFactor > 0) {
+      var sfStr = thrust.safetyFactor >= 50 ? ">50×" : thrust.safetyFactor.toFixed(2) + "×";
+      mSafety.textContent = sfStr;
+      mSafety.className = thrust.safe ? "safe" : "unsafe";
+    } else {
+      mSafety.textContent = "0.00×";
+      mSafety.className = "unsafe";
+    }
+    mRatio.textContent = arch.tOverR.toFixed(3);
+    mThrust.textContent = thrust ? thrust.H.toFixed(1) + " kN" : "—";
+
+    // Status pill & primary button
+    if (inverted) {
+      statusPill.dataset.state = "chain";
+      statusText.textContent = "Hooke’s chain (tension)";
+      epigram.classList.add("on");
+    } else {
+      epigram.classList.remove("on");
+      if (!simRunning) {
+        statusPill.dataset.state = "blueprint";
+        if (thrust.safe) statusText.textContent = "On centering · Safe";
+        else if (thrust.failureMode === "pier") statusText.textContent = "On centering · Pier unstable";
+        else if (thrust.failureMode === "sliding") statusText.textContent = "On centering · Will slide";
+        else statusText.textContent = "On centering · Unstable";
+      } else if (world.status === "standing") {
+        statusPill.dataset.state = "standing";
+        statusText.textContent = "Standing · " + world.time.toFixed(1) + " s";
+      } else if (world.status === "collapsed") {
+        statusPill.dataset.state = "collapsed";
+        statusText.textContent = "Collapsed";
+      } else {
+        statusPill.dataset.state = "blueprint";
+        statusText.textContent = "Settling · " + world.time.toFixed(1) + " s";
+      }
+    }
+
+    dropBtn.textContent = simRunning ? "↺ Rebuild on centering" : "Drop centering";
+    dropBtn.classList.toggle("drop", !simRunning);
+
+    // Preset chips
+    Array.prototype.forEach.call(presetBar.children, function (b) {
+      b.setAttribute("aria-pressed", String(b.dataset.preset === activePreset));
+    });
+    var curPr = K.PRESETS.filter(function (x) { return x.id === activePreset; })[0];
+    presetNote.textContent = curPr ? curPr.note : "Custom arch on the drafting bench.";
+
+    // Shape chips
+    shapeBtns.forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.dataset.shape === params.shape));
+      b.disabled = !!locks.shape;
+    });
+
+    // Dynamic slider bounds & labels
+    var isFlat = params.shape === "flat";
+    lblThickness.textContent = isFlat ? "Lintel depth" : "Stone thickness";
+    lblRise.textContent = isFlat ? "Wedge bevel" : "Rise";
+    var maxRise = params.shape === "semicircle" ? params.span * 0.5 : params.span * 0.82;
+    var minRise = params.shape === "pointed" ? params.span * 0.40 : 0.6;
+    slRise.min = minRise.toFixed(2);
+    slRise.max = maxRise.toFixed(2);
+
+    slThickness.value = params.thickness.toFixed(2);
+    outThickness.textContent = params.thickness.toFixed(2) + " m";
+    slThickness.disabled = !!locks.thickness;
+
+    slRise.value = params.rise.toFixed(2);
+    outRise.textContent = isFlat ? Math.round(12 + params.rise * 9) + "°" : params.rise.toFixed(2) + " m";
+    slRise.disabled = !!locks.rise;
+
+    slSpan.value = params.span.toFixed(1);
+    outSpan.textContent = params.span.toFixed(2) + " m";
+    slSpan.disabled = !!locks.span;
+
+    slCount.value = String(params.count);
+    outCount.textContent = params.count + " stones";
+    slCount.disabled = !!locks.count;
+
+    slTilt.value = params.tilt.toFixed(1);
+    outTilt.textContent = (params.tilt > 0 ? "+" : "") + params.tilt.toFixed(1) + "°";
+    slTilt.disabled = !!locks.tilt;
+
+    slFriction.value = params.friction.toFixed(2);
+    outFriction.textContent = params.friction.toFixed(2);
+    slFriction.disabled = !!locks.friction;
+
+    abutFixed.setAttribute("aria-pressed", String(params.abutments === "fixed"));
+    abutPiers.setAttribute("aria-pressed", String(params.abutments === "piers"));
+    abutFixed.disabled = !!locks.abutments;
+    abutPiers.disabled = !!locks.abutments;
+
+    pierRow.hidden = params.abutments !== "piers";
+    slPier.value = params.pierWidth.toFixed(2);
+    outPier.textContent = params.pierWidth.toFixed(2) + " m";
+    slPier.disabled = !!locks.pierWidth;
+
+    loadCount.textContent = params.loads.length + " placed";
+    addLoadBtn.disabled = !!locks.loads || params.loads.length >= 4;
+    clearLoadsBtn.disabled = !!locks.loads || (locks.lockFirstLoad ? params.loads.length <= 1 : params.loads.length === 0);
+
+    // Trial details
+    if (mode === "trials") {
+      var tr = K.TRIALS[activeTrialIdx];
+      trialBrief.textContent = tr.brief;
+      trialGoal.textContent = tr.goalText;
+      var chk = tr.checkRule(arch, thrust);
+      if (trialPassedHere) {
+        trialVerdict.textContent = "✓ Verified in live physics: " + chk.reason;
+        trialVerdict.className = "verdict ok";
+      } else if (simRunning && world && world.collapsed) {
+        trialVerdict.textContent = "✗ Collapsed! Rebuild and adjust your masonry.";
+        trialVerdict.className = "verdict bad";
+      } else if (chk.ok) {
+        trialVerdict.textContent = simRunning
+          ? "Holding steady… " + Math.min(2.5, trialStandTimer).toFixed(1) + " / 2.5 s"
+          : "✓ Blueprint passes — drop centering to test for 2.5 s!";
+        trialVerdict.className = "verdict ok";
+      } else {
+        trialVerdict.textContent = "○ " + chk.reason;
+        trialVerdict.className = "verdict bad";
+      }
+    }
+  }
+
+  // ---- Input Wiring ----
+  tabBench.addEventListener("click", function () { setMode("bench"); });
+  tabTrials.addEventListener("click", function () { setMode("trials"); });
+  resetTrialBtn.addEventListener("click", function () { selectTrial(activeTrialIdx); });
+  nextTrialBtn.addEventListener("click", function () {
+    selectTrial((activeTrialIdx + 1) % K.TRIALS.length);
+  });
+
+  dropBtn.addEventListener("click", dropCentering);
+  invertBtn.addEventListener("click", toggleInvert);
+
+  shapeBtns.forEach(function (b) {
+    b.addEventListener("click", function () {
+      activePreset = null;
+      params.shape = b.dataset.shape;
+      if (params.shape === "semicircle" && params.rise > params.span * 0.5) params.rise = params.span * 0.5;
+      if (params.shape === "pointed" && params.rise < params.span * 0.55) params.rise = params.span * 0.68;
+      if (params.shape === "flat") params.rise = 2.2;
+      rebuild(true);
+    });
+  });
+
+  function bindSlider(el, key, liveOk) {
+    el.addEventListener("input", function () {
+      activePreset = null;
+      params[key] = Number(el.value);
+      rebuild(!(liveOk && simRunning));
+    });
+  }
+  bindSlider(slThickness, "thickness", false);
+  bindSlider(slRise, "rise", false);
+  bindSlider(slSpan, "span", false);
+  bindSlider(slCount, "count", false);
+  bindSlider(slTilt, "tilt", true);
+  bindSlider(slFriction, "friction", true);
+  bindSlider(slPier, "pierWidth", false);
+
+  abutFixed.addEventListener("click", function () { activePreset = null; params.abutments = "fixed"; rebuild(true); });
+  abutPiers.addEventListener("click", function () { activePreset = null; params.abutments = "piers"; rebuild(true); });
+
+  addLoadBtn.addEventListener("click", function () {
+    var locks = currentLocks();
+    if (locks.loads || params.loads.length >= 4) return;
+    activePreset = null;
+    // Place new weight opposite an existing off-centre weight, or at 0.32/0.68/0.50
+    var u = 0.5;
+    if (params.loads.length === 1) u = Number((1 - params.loads[0].u).toFixed(2));
+    else if (params.loads.length === 0) u = 0.32;
+    else if (params.loads.length === 2) u = 0.5;
+    else u = 0.78;
+    var mass = (mode === "trials" && K.TRIALS[activeTrialIdx].id === "bell") ? 4.0 : 3.5;
+    params.loads.push({ u: u, mass: mass });
+    rebuild(true);
+  });
+
+  clearLoadsBtn.addEventListener("click", function () {
+    var locks = currentLocks();
+    if (locks.loads) return;
+    activePreset = null;
+    if (locks.lockFirstLoad && params.loads.length > 1) params.loads = [params.loads[0]];
+    else params.loads = [];
+    rebuild(true);
+  });
+
+  optThrust.addEventListener("click", function () {
+    showThrust = !showThrust;
+    optThrust.setAttribute("aria-pressed", String(showThrust));
+  });
+  optKern.addEventListener("click", function () {
+    showKern = !showKern;
+    optKern.setAttribute("aria-pressed", String(showKern));
+  });
+  optSound.addEventListener("click", function () {
+    var next = !sound.isEnabled();
+    sound.setEnabled(next);
+    optSound.setAttribute("aria-pressed", String(next));
+    if (next) sound.clack(2.0, 1.0);
+  });
+
+  shareBtn.addEventListener("click", function () {
+    var code = K.encodeParams(params);
+    var url = location.href.split("#")[0] + "#k=" + code;
+    try { history.replaceState(null, "", "#k=" + code); } catch (e) {}
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(
+        function () { showToast("Share link copied to clipboard"); },
+        function () { showToast("Link updated in address bar"); }
+      );
+    } else {
+      showToast("Link updated in address bar");
+    }
+  });
+
+  pngBtn.addEventListener("click", function () {
+    renderFrame();
+    var a = document.createElement("a");
+    a.download = "keystone-" + params.shape + ".png";
+    a.href = canvas.toDataURL("image/png");
+    a.click();
+    showToast("Saved drafting plate as PNG");
+  });
+
+  notesBtn.addEventListener("click", function () { notesDlg.showModal(); });
+  closeNotes.addEventListener("click", function () { notesDlg.close(); });
+  notesDlg.addEventListener("click", function (ev) { if (ev.target === notesDlg) notesDlg.close(); });
+
+  window.addEventListener("keydown", function (ev) {
+    if (notesDlg.open) return;
+    if (ev.target && /INPUT|TEXTAREA|SELECT/.test(ev.target.tagName)) return;
+    if (ev.code === "Space") { ev.preventDefault(); dropCentering(); }
+    else if (ev.key === "i" || ev.key === "I") { toggleInvert(); }
+    else if (ev.key === "r" || ev.key === "R") {
+      if (mode === "trials") selectTrial(activeTrialIdx);
+      else {
+        var cur = K.PRESETS.filter(function (x) { return x.id === activePreset; })[0];
+        if (cur) params = cloneParams(cur.params);
+        rebuild(true);
+      }
+    }
+  });
+
+  // ---- Coordinate Mapping (World <-> Screen, with smooth Tilt & 180° Inversion!) ----
+  function updateViewport() {
+    var rect = stage.getBoundingClientRect();
+    view.w = Math.max(100, rect.width);
+    view.h = Math.max(100, rect.height);
+    view.dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(view.w * view.dpr);
+    canvas.height = Math.round(view.h * view.dpr);
+
+    // Fit arch + piers + headroom comfortably in stage
+    var topY = params.shape === "flat" ? (params.thickness * 0.5 + 1.4) : (params.rise + params.thickness + 1.3);
+    var botY = arch.floorY - 0.6;
+    var spanW = params.span + params.thickness * 2 + (params.abutments === "piers" ? params.pierWidth * 2 + 1.4 : 2.6);
+    var spanH = topY - botY;
+    var padX = view.w < 500 ? 0.88 : 0.84;
+    var padY = view.h < 420 ? 0.76 : 0.78;
+    view.scale = Math.min((view.w * padX) / spanW, (view.h * padY) / spanH);
+    view.cx = 0;
+    view.cy = 0.5 * (topY + botY) - 0.15;
+  }
+
+  function currentViewAngle() {
+    // Ground tilt rotates world by -tilt (gravity stays straight down on screen!),
+    // plus smooth 180° rotation for Hooke's Hanging Chain!
+    var tiltRad = (params.tilt * Math.PI) / 180;
+    var ease = invertAnim < 0.5
+      ? 4 * invertAnim * invertAnim * invertAnim
+      : 1 - Math.pow(-2 * invertAnim + 2, 3) / 2;
+    return tiltRad + ease * Math.PI;
+  }
+
+  function worldToScreen(wx, wy) {
+    var ang = currentViewAngle();
+    var c = Math.cos(ang), s = Math.sin(ang);
+    var dx = wx - view.cx, dy = wy - view.cy;
+    var rx = dx * c - dy * s;
+    var ry = dx * s + dy * c;
+    return {
+      x: view.w * 0.5 + rx * view.scale,
+      y: view.h * 0.5 - ry * view.scale
+    };
+  }
+
+  function screenToWorld(sx, sy) {
+    var rx = (sx - view.w * 0.5) / view.scale;
+    var ry = -(sy - view.h * 0.5) / view.scale;
+    var ang = -currentViewAngle();
+    var c = Math.cos(ang), s = Math.sin(ang);
+    return {
+      x: view.cx + rx * c - ry * s,
+      y: view.cy + rx * s + ry * c
+    };
+  }
+
+  // ---- Direct Canvas Manipulation (Handles, Weights & Live Stone Grabbing) ----
+  function getCrownHandle() {
+    if (params.shape === "flat") return { x: 0, y: params.thickness * 0.5 + 0.35 };
+    var midIdx = (arch.stones.length - 1) >> 1;
+    var jL = arch.joints[midIdx], jR = arch.joints[midIdx + 1];
+    return { x: 0.5 * (jL.exPt.x + jR.exPt.x), y: 0.5 * (jL.exPt.y + jR.exPt.y) + 0.28 };
+  }
+
+  function getSpanHandle() {
+    var jN = arch.joints[arch.joints.length - 1];
+    return { x: jN.mid.x + 0.22, y: jN.mid.y };
+  }
+
+  function pointInPoly(px, py, verts) {
+    var inside = false;
+    for (var i = 0, j = verts.length - 1; i < verts.length; j = i++) {
+      var xi = verts[i].x, yi = verts[i].y, xj = verts[j].x, yj = verts[j].y;
+      if (((yi > py) !== (yj > py)) && (px < ((xj - xi) * (py - yi)) / (yj - yi + 1e-12) + xi)) inside = !inside;
+    }
+    return inside;
+  }
+
+  function hitTest(sx, sy) {
+    var w = screenToWorld(sx, sy);
+    var locks = currentLocks();
+
+    if (simRunning && world) {
+      for (var i = world.bodies.length - 1; i >= 0; i--) {
+        var b = world.bodies[i];
+        if (b.isStatic) continue;
+        if (pointInPoly(w.x, w.y, b.worldVerts)) return { kind: "body", body: b, world: w };
+      }
+      return null;
+    }
+
+    // Iron loads (draggable in both upright & inverted chain mode!)
+    for (var k = 0; k < arch.loads.length; k++) {
+      if (locks.loads) break;
+      if (locks.lockFirstLoad && k === 0) continue;
+      var ld = arch.loads[k];
+      var lx = ld.x + ld.outX * 0.28, ly = ld.y + ld.outY * 0.28;
+      var sp = worldToScreen(lx, ly);
+      if (Math.hypot(sp.x - sx, sp.y - sy) < 26) return { kind: "load", loadIdx: k };
+    }
+
+    if (!inverted) {
+      if (!locks.rise && params.shape !== "flat") {
+        var ch = worldToScreen(getCrownHandle().x, getCrownHandle().y);
+        if (Math.hypot(ch.x - sx, ch.y - sy) < 22) return { kind: "crown" };
+      }
+      if (!locks.span) {
+        var sh = worldToScreen(getSpanHandle().x, getSpanHandle().y);
+        if (Math.hypot(sh.x - sx, sh.y - sy) < 22) return { kind: "span" };
+      }
+    }
+    return null;
+  }
+
+  function pointerCoords(ev) {
+    var rect = canvas.getBoundingClientRect();
+    return { x: ev.clientX - rect.left, y: ev.clientY - rect.top };
+  }
+
+  canvas.addEventListener("pointerdown", function (ev) {
+    if (ev.button !== 0) return;
+    var pt = pointerCoords(ev);
+    var hit = hitTest(pt.x, pt.y);
+    if (!hit) return;
+    canvas.setPointerCapture(ev.pointerId);
+    pointer.active = true;
+    pointer.kind = hit.kind;
+    pointer.loadIdx = hit.loadIdx != null ? hit.loadIdx : -1;
+    pointer.x = pt.x; pointer.y = pt.y;
+
+    if (hit.kind === "body" && world) {
+      var b = hit.body;
+      var c = Math.cos(-b.angle), s = Math.sin(-b.angle);
+      var dx = hit.world.x - b.x, dy = hit.world.y - b.y;
+      world.drag = {
+        body: b,
+        localX: dx * c - dy * s,
+        localY: dx * s + dy * c,
+        worldX: hit.world.x,
+        worldY: hit.world.y
+      };
+      canvas.style.cursor = "grabbing";
+    } else {
+      canvas.style.cursor = "grabbing";
+    }
+  });
+
+  canvas.addEventListener("pointermove", function (ev) {
+    var pt = pointerCoords(ev);
+    if (!pointer.active) {
+      var h = hitTest(pt.x, pt.y);
+      pointer.hover = h ? h.kind : null;
+      canvas.style.cursor = h ? "grab" : "default";
+      return;
+    }
+    var w = screenToWorld(pt.x, pt.y);
+    if (pointer.kind === "body" && world && world.drag) {
+      world.drag.worldX = w.x;
+      world.drag.worldY = w.y;
+      return;
+    }
+    activePreset = null;
+    if (pointer.kind === "crown") {
+      var maxR = params.shape === "semicircle" ? params.span * 0.5 : params.span * 0.82;
+      var minR = params.shape === "pointed" ? params.span * 0.40 : 0.6;
+      params.rise = Math.max(minR, Math.min(maxR, w.y - params.thickness * 0.5 - 0.25));
+      rebuild(true);
+    } else if (pointer.kind === "span") {
+      var nextSpan = Math.max(3.4, Math.min(8.8, Math.abs(w.x) * 2));
+      params.span = nextSpan;
+      if (params.shape === "semicircle" && params.rise > nextSpan * 0.5) params.rise = nextSpan * 0.5;
+      rebuild(true);
+    } else if (pointer.kind === "load" && pointer.loadIdx >= 0 && params.loads[pointer.loadIdx]) {
+      // Project pointer onto the closest point along the extrados segments to recover exact arc parameter u
+      var N = arch.stones.length;
+      var bestDist = Infinity, bestU = params.loads[pointer.loadIdx].u;
+      for (var si = 0; si < N; si++) {
+        var p0 = arch.joints[si].exPt, p1 = arch.joints[si + 1].exPt;
+        var sx = p1.x - p0.x, sy = p1.y - p0.y;
+        var segLen2 = sx * sx + sy * sy || 1e-9;
+        var t = Math.max(0, Math.min(1, ((w.x - p0.x) * sx + (w.y - p0.y) * sy) / segLen2));
+        var px = p0.x + t * sx, py = p0.y + t * sy;
+        var d2 = (w.x - px) * (w.x - px) + (w.y - py) * (w.y - py);
+        if (d2 < bestDist) {
+          bestDist = d2;
+          bestU = (si + t) / N;
+        }
+      }
+      params.loads[pointer.loadIdx].u = Math.max(0.08, Math.min(0.92, bestU));
+      rebuild(true);
+    }
+  });
+
+  function endDrag() {
+    pointer.active = false;
+    pointer.kind = null;
+    if (world) world.drag = null;
+    canvas.style.cursor = "default";
+  }
+  canvas.addEventListener("pointerup", endDrag);
+  canvas.addEventListener("pointercancel", endDrag);
+
+  // ---- Rendering ----
+  function stoneTone(idx, isKeystone) {
+    if (isKeystone) return { fill: "#d8b790", edge: "#b58d60", hi: "#ecd5b6" };
+    var shades = [
+      { fill: "#dfd2bc", edge: "#b7a689", hi: "#f1e8d8" },
+      { fill: "#d7c9b1", edge: "#ae9c7e", hi: "#ebe0cd" },
+      { fill: "#e2d6c2", edge: "#bba98d", hi: "#f4ecdd" },
+      { fill: "#d3c4aa", edge: "#a99679", hi: "#e8dcc8" }
+    ];
+    return shades[(idx * 7 + 1) % shades.length];
+  }
+
+  function drawPolygonWorld(verts) {
+    ctx.beginPath();
+    for (var i = 0; i < verts.length; i++) {
+      if (i === 0) ctx.moveTo(verts[i].x, verts[i].y);
+      else ctx.lineTo(verts[i].x, verts[i].y);
+    }
+    ctx.closePath();
+  }
+
+  function drawStone(verts, idx, isKeystone, alpha) {
+    var tone = stoneTone(idx, isKeystone);
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    drawPolygonWorld(verts);
+    ctx.fillStyle = tone.fill;
+    ctx.fill();
+
+    // Subtle limestone grain & bevel highlight
+    ctx.clip();
+    var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (var i = 0; i < verts.length; i++) {
+      if (verts[i].x < minX) minX = verts[i].x;
+      if (verts[i].x > maxX) maxX = verts[i].x;
+      if (verts[i].y < minY) minY = verts[i].y;
+      if (verts[i].y > maxY) maxY = verts[i].y;
+    }
+    var g = ctx.createLinearGradient(minX, maxY, maxX, minY);
+    g.addColorStop(0, "rgba(255,250,240,0.34)");
+    g.addColorStop(0.55, "rgba(255,250,240,0)");
+    g.addColorStop(1, "rgba(75,56,34,0.18)");
+    ctx.fillStyle = g;
+    ctx.fillRect(minX - 0.1, minY - 0.1, (maxX - minX) + 0.2, (maxY - minY) + 0.2);
+
+    // Fine chisel hatch lines
+    ctx.strokeStyle = "rgba(85, 65, 42, 0.08)";
+    ctx.lineWidth = 1 / view.scale;
+    ctx.beginPath();
+    var step = 0.13;
+    for (var y = minY; y < maxY; y += step) {
+      ctx.moveTo(minX, y);
+      ctx.lineTo(maxX, y + 0.04);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // Crisp iron-gall ink outline
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    drawPolygonWorld(verts);
+    ctx.strokeStyle = isKeystone ? "#4c351e" : "#3a3025";
+    ctx.lineWidth = (isKeystone ? 1.8 : 1.35) / view.scale;
+    ctx.lineJoin = "round";
+    ctx.stroke();
+
+    // Subtle carved diamond emblem on keystone
+    if (isKeystone && alpha > 0.5) {
+      var cx = 0, cy = 0;
+      for (var k = 0; k < verts.length; k++) { cx += verts[k].x; cy += verts[k].y; }
+      cx /= verts.length; cy /= verts.length;
+      var d = Math.min(0.11, params.thickness * 0.22);
+      ctx.beginPath();
+      ctx.moveTo(cx, cy + d);
+      ctx.lineTo(cx + d * 0.65, cy);
+      ctx.lineTo(cx, cy - d);
+      ctx.lineTo(cx - d * 0.65, cy);
+      ctx.closePath();
+      ctx.strokeStyle = "rgba(92, 56, 26, 0.45)";
+      ctx.lineWidth = 1.2 / view.scale;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawCentering(dropFrac) {
+    if (dropFrac >= 1) return;
+    var alpha = Math.max(0, 1 - dropFrac * 1.15);
+    var dropY = -dropFrac * dropFrac * 2.2;
+    var j0 = arch.joints[0], jN = arch.joints[arch.joints.length - 1];
+    var baseY = Math.min(j0.inPt.y, jN.inPt.y);
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(0, dropY);
+
+    // Timber rib along intrados
+    ctx.beginPath();
+    for (var i = 0; i < arch.joints.length; i++) {
+      var p = arch.joints[i].inPt;
+      if (i === 0) ctx.moveTo(p.x, p.y);
+      else ctx.lineTo(p.x, p.y);
+    }
+    ctx.strokeStyle = "#8f5b31";
+    ctx.lineWidth = 7 / view.scale;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.stroke();
+
+    // Horizontal tie beam + king post + diagonal timber struts
+    var tieY = params.shape === "flat" ? (baseY - 0.55) : (baseY + 0.02);
+    ctx.strokeStyle = "#a36c3e";
+    ctx.lineWidth = 5 / view.scale;
+    ctx.beginPath();
+    ctx.moveTo(j0.inPt.x + 0.05, tieY);
+    ctx.lineTo(jN.inPt.x - 0.05, tieY);
+    ctx.stroke();
+
+    // Vertical posts down to floor
+    ctx.strokeStyle = "rgba(143, 91, 49, 0.72)";
+    ctx.lineWidth = 4.5 / view.scale;
+    ctx.beginPath();
+    ctx.moveTo(j0.inPt.x + 0.25, tieY);
+    ctx.lineTo(j0.inPt.x + 0.25, arch.floorY);
+    ctx.moveTo(jN.inPt.x - 0.25, tieY);
+    ctx.lineTo(jN.inPt.x - 0.25, arch.floorY);
+    ctx.stroke();
+
+    // Radial spokes from midpoint of tie beam to intrados
+    var midCount = arch.joints.length;
+    ctx.strokeStyle = "rgba(150, 97, 52, 0.65)";
+    ctx.lineWidth = 3 / view.scale;
+    for (var k = 1; k < midCount - 1; k += Math.max(1, Math.floor(midCount / 6))) {
+      var pt = arch.joints[k].inPt;
+      ctx.beginPath();
+      ctx.moveTo(0, tieY);
+      ctx.lineTo(pt.x, pt.y);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawWeight(wx, wy, outX, outY, mass, locked) {
+    ctx.save();
+    ctx.translate(wx, wy);
+    var ang = Math.atan2(outY, outX) - Math.PI * 0.5;
+    ctx.rotate(ang);
+    var r = 0.22 + Math.sqrt(mass) * 0.09;
+    // Cast-iron bell/trapezoid weight
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.88, 0);
+    ctx.lineTo(r * 0.88, 0);
+    ctx.lineTo(r * 0.62, r * 1.18);
+    ctx.lineTo(-r * 0.62, r * 1.18);
+    ctx.closePath();
+    ctx.fillStyle = locked ? "#4a3e33" : "#2f3337";
+    ctx.fill();
+    ctx.strokeStyle = "#181511";
+    ctx.lineWidth = 1.6 / view.scale;
+    ctx.stroke();
+
+    // Brass lifting ring
+    ctx.beginPath();
+    ctx.arc(0, r * 1.32, r * 0.24, 0, Math.PI * 2);
+    ctx.strokeStyle = "#b5852e";
+    ctx.lineWidth = 2.4 / view.scale;
+    ctx.stroke();
+
+    // Weight label (flipped upright for readability)
+    ctx.save();
+    ctx.translate(0, r * 0.62);
+    ctx.scale(1, -1);
+    ctx.fillStyle = "#f2e7d0";
+    ctx.font = "600 " + (10 / view.scale) + "px 'IBM Plex Mono', monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(mass.toFixed(1) + "t", 0, 0);
+    ctx.restore();
+    ctx.restore();
+  }
+
+  function drawThrustLine(alpha) {
+    if (!thrust || !thrust.points || !thrust.points.length || alpha <= 0.02) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    var pts = [];
+    if (thrust.leftBase) pts.push(thrust.leftBase);
+    for (var i = 0; i < thrust.points.length; i++) pts.push(thrust.points[i]);
+    if (thrust.rightBase) pts.push(thrust.rightBase);
+
+    // Glow backing
+    ctx.beginPath();
+    for (var j = 0; j < pts.length; j++) {
+      if (j === 0) ctx.moveTo(pts[j].x, pts[j].y);
+      else ctx.lineTo(pts[j].x, pts[j].y);
+    }
+    ctx.strokeStyle = thrust.safe ? "rgba(191, 59, 27, 0.22)" : "rgba(215, 32, 32, 0.28)";
+    ctx.lineWidth = 7 / view.scale;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    ctx.stroke();
+
+    // Crisp thrust curve
+    ctx.beginPath();
+    for (var k = 0; k < pts.length; k++) {
+      if (k === 0) ctx.moveTo(pts[k].x, pts[k].y);
+      else ctx.lineTo(pts[k].x, pts[k].y);
+    }
+    ctx.strokeStyle = thrust.safe ? "#bf3b1b" : "#d92222";
+    ctx.lineWidth = 2.5 / view.scale;
+    if (!thrust.safe) ctx.setLineDash([7 / view.scale, 5 / view.scale]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Joint crossing dots
+    for (var m = 0; m < pts.length; m++) {
+      var p = pts[m];
+      var out = Math.abs(p.u) > 1.0 + 1e-3;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, (out ? 4.2 : 2.6) / view.scale, 0, Math.PI * 2);
+      ctx.fillStyle = out ? "#f5efe3" : "#bf3b1b";
+      ctx.fill();
+      if (out) {
+        ctx.strokeStyle = "#d92222";
+        ctx.lineWidth = 2 / view.scale;
+        ctx.stroke();
+      }
+    }
+
+    // Critical hinge markers when near limit or unsafe
+    if (!thrust.safe || thrust.safetyFactor < 1.25) {
+      for (var h = 0; h < thrust.hinges.length; h++) {
+        var hg = thrust.hinges[h];
+        ctx.beginPath();
+        ctx.arc(hg.x, hg.y, 7.5 / view.scale, 0, Math.PI * 2);
+        ctx.strokeStyle = thrust.safe ? "rgba(141, 99, 25, 0.75)" : "rgba(217, 34, 34, 0.85)";
+        ctx.lineWidth = 1.6 / view.scale;
+        ctx.stroke();
+      }
+    }
+
+    // Horizontal thrust reaction arrows at springings
+    var pL = thrust.points[0], pR = thrust.points[thrust.points.length - 1];
+    var arrowLen = Math.min(1.5, Math.max(0.45, thrust.H / 45));
+    function drawArrow(x1, y1, x2, y2) {
+      var ang = Math.atan2(y2 - y1, x2 - x1);
+      var head = 0.16;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+      ctx.moveTo(x2, y2); ctx.lineTo(x2 - head * Math.cos(ang - 0.45), y2 - head * Math.sin(ang - 0.45));
+      ctx.moveTo(x2, y2); ctx.lineTo(x2 - head * Math.cos(ang + 0.45), y2 - head * Math.sin(ang + 0.45));
+      ctx.strokeStyle = "rgba(191, 59, 27, 0.78)";
+      ctx.lineWidth = 2 / view.scale;
+      ctx.stroke();
+    }
+    drawArrow(pL.x, pL.y, pL.x - arrowLen, pL.y);
+    drawArrow(pR.x, pR.y, pR.x + arrowLen, pR.y);
+    ctx.restore();
+  }
+
+  function drawMiddleThird(alpha) {
+    if (!showKern || alpha <= 0.02) return;
+    ctx.save();
+    ctx.globalAlpha = alpha * 0.75;
+    ctx.strokeStyle = "#43647a";
+    ctx.lineWidth = 1.3 / view.scale;
+    ctx.setLineDash([5 / view.scale, 4 / view.scale]);
+    [1 / 3, 2 / 3].forEach(function (frac) {
+      ctx.beginPath();
+      for (var i = 0; i < arch.joints.length; i++) {
+        var j = arch.joints[i];
+        var x = j.inPt.x + (j.exPt.x - j.inPt.x) * frac;
+        var y = j.inPt.y + (j.exPt.y - j.inPt.y) * frac;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    });
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+
+  function drawHangingChain(alpha) {
+    if (!chain || alpha <= 0.02) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    var nodes = chain.nodes;
+
+    // Slight damped harmonic sway when inverted for tactile feedback
+    var sway = Math.sin(chainSwing) * 0.06;
+
+    // Brass tension links
+    ctx.beginPath();
+    for (var i = 0; i < nodes.length; i++) {
+      var factor = (i === 0 || i === nodes.length - 1) ? 0 : Math.sin((i / (nodes.length - 1)) * Math.PI);
+      var nx = nodes[i].x + sway * factor;
+      var ny = nodes[i].y;
+      if (i === 0) ctx.moveTo(nx, ny); else ctx.lineTo(nx, ny);
+    }
+    ctx.strokeStyle = "#8d6319";
+    ctx.lineWidth = 3.2 / view.scale;
+    ctx.lineJoin = "round";
+    ctx.stroke();
+
+    // Link beads & hanging brass plumb weights
+    for (var k = 0; k < nodes.length; k++) {
+      var nd = nodes[k];
+      var fac = (k === 0 || k === nodes.length - 1) ? 0 : Math.sin((k / (nodes.length - 1)) * Math.PI);
+      var px = nd.x + sway * fac, py = nd.y;
+      if (nd.isPin) {
+        ctx.beginPath();
+        ctx.arc(px, py, 6.5 / view.scale, 0, Math.PI * 2);
+        ctx.fillStyle = "#5c4116";
+        ctx.fill();
+        ctx.strokeStyle = "#d4a84e";
+        ctx.lineWidth = 2 / view.scale;
+        ctx.stroke();
+      } else {
+        // Chain ring
+        ctx.beginPath();
+        ctx.arc(px, py, 3.6 / view.scale, 0, Math.PI * 2);
+        ctx.fillStyle = "#c99838";
+        ctx.fill();
+        ctx.strokeStyle = "#5c4116";
+        ctx.lineWidth = 1.2 / view.scale;
+        ctx.stroke();
+
+        // Hanging plumb weight (in arch coords, inverted gravity pulls toward +y!)
+        var cordLen = 0.22 + Math.min(0.45, nd.mass * 0.045);
+        var wRad = 0.075 + Math.sqrt(nd.mass) * 0.04;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(px, py + cordLen);
+        ctx.strokeStyle = "rgba(110, 78, 24, 0.65)";
+        ctx.lineWidth = 1.4 / view.scale;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(px, py + cordLen + wRad, wRad, 0, Math.PI * 2);
+        ctx.fillStyle = nd.loadMass > 0.1 ? "#2f3337" : "#b8872a";
+        ctx.fill();
+        ctx.strokeStyle = "#3f2c0d";
+        ctx.lineWidth = 1.4 / view.scale;
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawStaticAbutments(alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    var j0 = arch.joints[0], jN = arch.joints[arch.joints.length - 1];
+    var fy = arch.floorY;
+
+    // Ground bedrock line & hatching
+    ctx.fillStyle = "#d9ceba";
+    ctx.fillRect(-20, fy - 4, 40, 4);
+    ctx.beginPath();
+    ctx.moveTo(-20, fy); ctx.lineTo(20, fy);
+    ctx.strokeStyle = "#4d4132";
+    ctx.lineWidth = 2 / view.scale;
+    ctx.stroke();
+
+    // Diagonal ground hatch ticks
+    ctx.strokeStyle = "rgba(77, 65, 50, 0.28)";
+    ctx.lineWidth = 1 / view.scale;
+    ctx.beginPath();
+    for (var gx = -14; gx <= 14; gx += 0.35) {
+      ctx.moveTo(gx, fy);
+      ctx.lineTo(gx - 0.28, fy - 0.32);
+    }
+    ctx.stroke();
+
+    if (params.abutments === "fixed") {
+      // Draw exact fixed rock abutments from createWorld logic
+      var lAbutX = Math.min(j0.inPt.x, j0.exPt.x) - 3.0;
+      var lVerts;
+      if (j0.exPt.y > j0.inPt.y + 1e-4) {
+        lVerts = [
+          { x: lAbutX, y: fy }, { x: j0.inPt.x, y: fy }, { x: j0.inPt.x, y: j0.inPt.y },
+          { x: j0.exPt.x, y: j0.exPt.y }, { x: lAbutX, y: j0.exPt.y }
+        ];
+      } else {
+        var jdx = j0.exPt.x - j0.inPt.x, jdy = j0.exPt.y - j0.inPt.y;
+        var extT = 2.6 / Math.max(0.2, Math.hypot(jdx, jdy));
+        var extPt = { x: j0.exPt.x + jdx * extT, y: Math.max(fy + 0.2, j0.exPt.y + jdy * extT) };
+        lVerts = [{ x: extPt.x, y: fy }, { x: j0.inPt.x, y: fy }, { x: j0.inPt.x, y: j0.inPt.y }, extPt];
+      }
+      var rAbutX = Math.max(jN.inPt.x, jN.exPt.x) + 3.0;
+      var rVerts;
+      if (jN.exPt.y > jN.inPt.y + 1e-4) {
+        rVerts = [
+          { x: jN.inPt.x, y: fy }, { x: rAbutX, y: fy }, { x: rAbutX, y: jN.exPt.y },
+          { x: jN.exPt.x, y: jN.exPt.y }, { x: jN.inPt.x, y: jN.inPt.y }
+        ];
+      } else {
+        var rdx = jN.exPt.x - jN.inPt.x, rdy = jN.exPt.y - jN.inPt.y;
+        var rExtT = 2.6 / Math.max(0.2, Math.hypot(rdx, rdy));
+        var rExtPt = { x: jN.exPt.x + rdx * rExtT, y: Math.max(fy + 0.2, jN.exPt.y + rdy * rExtT) };
+        rVerts = [{ x: jN.inPt.x, y: fy }, { x: rExtPt.x, y: fy }, rExtPt, { x: jN.inPt.x, y: jN.inPt.y }];
+      }
+
+      [lVerts, rVerts].forEach(function (verts) {
+        drawPolygonWorld(verts);
+        ctx.fillStyle = "#c8bba5";
+        ctx.fill();
+        ctx.strokeStyle = "#4d4132";
+        ctx.lineWidth = 1.6 / view.scale;
+        ctx.stroke();
+      });
+    }
+    ctx.restore();
+  }
+
+  function drawBlueprintHandles() {
+    if (simRunning || inverted) return;
+    var locks = currentLocks();
+    function drawHandle(wx, wy, label, active) {
+      var s = worldToScreen(wx, wy);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, active ? 10 : 8, 0, Math.PI * 2);
+      ctx.fillStyle = active ? "#bf3b1b" : "#f5efe3";
+      ctx.fill();
+      ctx.strokeStyle = "#8d6319";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, 2.5, 0, Math.PI * 2);
+      ctx.fillStyle = active ? "#f5efe3" : "#8d6319";
+      ctx.fill();
+      ctx.fillStyle = "#665c4e";
+      ctx.font = "500 10.5px 'IBM Plex Mono', monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(label, s.x, s.y - 13);
+      ctx.restore();
+    }
+    if (!locks.rise && params.shape !== "flat") {
+      var ch = getCrownHandle();
+      drawHandle(ch.x, ch.y, "RISE", pointer.hover === "crown" || pointer.kind === "crown");
+    }
+    if (!locks.span) {
+      var sh = getSpanHandle();
+      drawHandle(sh.x, sh.y, "SPAN", pointer.hover === "span" || pointer.kind === "span");
+    }
+  }
+
+  function stepSimulation(dt) {
+    // Animate Hooke inversion & chain sway
+    var targetInv = inverted ? 1 : 0;
+    invertAnim += (targetInv - invertAnim) * Math.min(1, dt * 7.5);
+    if (Math.abs(targetInv - invertAnim) < 0.001) invertAnim = targetInv;
+    chainSwing += chainVel * dt;
+    chainVel *= Math.exp(-3.2 * dt);
+
+    // Fixed-timestep 60 Hz rigid-body simulation so 30 Hz, 60 Hz and 120 Hz screens match exactly
+    if (simRunning && world) {
+      if (centeringDrop < 1) centeringDrop = Math.min(1, centeringDrop + dt * 2.4);
+      var FIXED_DT = 1 / 60;
+      simAccum = Math.min(simAccum + dt, FIXED_DT * 4);
+      var stepped = false;
+      while (simAccum >= FIXED_DT) {
+        simAccum -= FIXED_DT;
+        stepped = true;
+        K.stepWorld(world, FIXED_DT, 4);
+
+        for (var ii = 0; ii < world.impacts.length; ii++) {
+          var imp = world.impacts[ii];
+          sound.clack(imp.impulse, imp.mass);
+          var nPuffs = Math.min(5, 1 + Math.floor(imp.speed * 1.4));
+          for (var pp = 0; pp < nPuffs; pp++) {
+            dust.push({
+              x: imp.x + (Math.random() - 0.5) * 0.12,
+              y: imp.y + (Math.random() - 0.5) * 0.12,
+              vx: (Math.random() - 0.5) * 0.6,
+              vy: (Math.random() - 0.2) * 0.5,
+              r: 0.04 + Math.random() * 0.06,
+              life: 1.0
+            });
+          }
+        }
+
+        // Trial verification timer runs on the exact same simulated clock as the physics
+        if (mode === "trials" && !trialPassedHere) {
+          var tr = K.TRIALS[activeTrialIdx];
+          var rule = tr.checkRule(arch, thrust);
+          if (rule.ok && !world.collapsed) {
+            trialStandTimer += FIXED_DT;
+            if (trialStandTimer >= 2.5) {
+              trialPassedHere = true;
+              solvedTrials[tr.id] = true;
+              saveSolved();
+              renderTrialsList();
+              sound.trialSolved();
+              trialBannerText.textContent = "Trial " + tr.numeral + " passed — " + rule.reason;
+              trialBanner.hidden = false;
+            }
+          } else {
+            trialStandTimer = 0;
+          }
+        }
+      }
+      if (stepped) syncUI();
+    }
+
+    // Update dust particles
+    for (var di = dust.length - 1; di >= 0; di--) {
+      var p = dust[di];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy -= 0.4 * dt;
+      p.r += 0.06 * dt;
+      p.life -= dt * 1.5;
+      if (p.life <= 0) dust.splice(di, 1);
+    }
+  }
+
+  function renderFrame() {
+    updateViewport();
+
+    // ---- Paint Canvas ----
+    ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+
+    // Warm archival vellum background with gentle vignette
+    var bg = ctx.createRadialGradient(view.w * 0.5, view.h * 0.45, 20, view.w * 0.5, view.h * 0.5, Math.max(view.w, view.h) * 0.72);
+    bg.addColorStop(0, "#f7f2e7");
+    bg.addColorStop(1, "#e7decb");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, view.w, view.h);
+
+    // Subtle screen-aligned drafting grid (shows vertical plumb gravity direction!)
+    ctx.save();
+    ctx.strokeStyle = "rgba(90, 74, 52, 0.075)";
+    ctx.lineWidth = 1;
+    var gStep = view.scale; // 1 meter grid
+    var ox = (view.w * 0.5) % gStep;
+    var oy = (view.h * 0.5) % gStep;
+    ctx.beginPath();
+    for (var gx = ox; gx < view.w; gx += gStep) { ctx.moveTo(gx, 0); ctx.lineTo(gx, view.h); }
+    for (var gy = oy; gy < view.h; gy += gStep) { ctx.moveTo(0, gy); ctx.lineTo(view.w, gy); }
+    ctx.stroke();
+    ctx.restore();
+
+    // ---- World-space transformed drawing ----
+    ctx.save();
+    ctx.translate(view.w * 0.5, view.h * 0.5);
+    ctx.scale(view.scale, -view.scale);
+    ctx.rotate(currentViewAngle());
+    ctx.translate(-view.cx, -view.cy);
+
+    // Compute stone vs chain crossfade during Hooke inversion
+    var stoneAlpha = 1 - invertAnim * 0.78;
+    var chainAlpha = Math.max(0, (invertAnim - 0.25) / 0.75);
+
+    // Static abutments & bedrock
+    drawStaticAbutments(stoneAlpha);
+
+    // Timber centering falsework (seated before drop, falls away on drop)
+    if (invertAnim < 0.7) {
+      drawCentering(simRunning ? centeringDrop : 0);
+    }
+
+    if (simRunning && world) {
+      // Draw live rigid-body piers & stones
+      for (var bi = 0; bi < world.bodies.length; bi++) {
+        var b = world.bodies[bi];
+        if (b.kind === "pier") {
+          drawStone(b.worldVerts, bi + 2, false, 1);
+        } else if (b.kind === "stone") {
+          drawStone(b.worldVerts, b.stoneIndex, b.isKeystone, 1);
+          if (b.attachedLoads && b.attachedLoads.length) {
+            var bc = Math.cos(b.angle), bs = Math.sin(b.angle);
+            for (var li = 0; li < b.attachedLoads.length; li++) {
+              var al = b.attachedLoads[li];
+              var wx = b.x + al.localX * bc - al.localY * bs;
+              var wy = b.y + al.localX * bs + al.localY * bc;
+              var ox2 = al.outX * bc - al.outY * bs;
+              var oy2 = al.outX * bs + al.outY * bc;
+              drawWeight(wx, wy, ox2, oy2, al.mass, false);
+            }
+          }
+        }
+      }
+      // Pointer pull spring visualization
+      if (world.drag && world.drag.body) {
+        var db = world.drag.body;
+        var dc = Math.cos(db.angle), ds = Math.sin(db.angle);
+        var ax = db.x + world.drag.localX * dc - world.drag.localY * ds;
+        var ay = db.y + world.drag.localX * ds + world.drag.localY * dc;
+        ctx.beginPath();
+        ctx.moveTo(ax, ay); ctx.lineTo(world.drag.worldX, world.drag.worldY);
+        ctx.strokeStyle = "#bf3b1b";
+        ctx.lineWidth = 2.2 / view.scale;
+        ctx.setLineDash([5 / view.scale, 4 / view.scale]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    } else {
+      // Blueprint mode (or inverted ghost outline for Hooke's Chain!)
+      if (arch.leftPier) drawStone(arch.leftPier.verts, 1, false, stoneAlpha);
+      if (arch.rightPier) drawStone(arch.rightPier.verts, 2, false, stoneAlpha);
+      for (var si = 0; si < arch.stones.length; si++) {
+        var st = arch.stones[si];
+        drawStone(st.verts, st.index, st.isKeystone, stoneAlpha);
+      }
+      // Iron point loads
+      var locks = currentLocks();
+      for (var ki = 0; ki < arch.loads.length; ki++) {
+        var ld = arch.loads[ki];
+        drawWeight(ld.x, ld.y, ld.outX, ld.outY, ld.mass, locks.lockFirstLoad && ki === 0);
+      }
+
+      // Middle-third kern overlay
+      drawMiddleThird(stoneAlpha);
+
+      // Vermilion Line of Thrust (fades seamlessly into Hooke's Brass Chain on inversion!)
+      if (showThrust && invertAnim < 0.85) {
+        drawThrustLine(1 - invertAnim);
+      }
+      if (chainAlpha > 0.02) {
+        drawHangingChain(chainAlpha);
+      }
+    }
+
+    // Dust puffs
+    for (var dj = 0; dj < dust.length; dj++) {
+      var dp = dust[dj];
+      ctx.beginPath();
+      ctx.arc(dp.x, dp.y, dp.r, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(182, 165, 138, " + (dp.life * 0.45).toFixed(3) + ")";
+      ctx.fill();
+    }
+
+    ctx.restore();
+
+    // Screen-space direct manipulation handles
+    drawBlueprintHandles();
+
+    // Scale bar & gravity plumb indicator (top-right subtle drafting mark)
+    if (view.w > 460) {
+      ctx.save();
+      var sx0 = view.w - 22 - view.scale;
+      var sy0 = 26;
+      ctx.strokeStyle = "rgba(66, 54, 39, 0.5)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(sx0, sy0 - 4); ctx.lineTo(sx0, sy0 + 4);
+      ctx.moveTo(sx0, sy0); ctx.lineTo(sx0 + view.scale, sy0);
+      ctx.moveTo(sx0 + view.scale, sy0 - 4); ctx.lineTo(sx0 + view.scale, sy0 + 4);
+      ctx.stroke();
+      ctx.fillStyle = "#665c4e";
+      ctx.font = "500 10.5px 'IBM Plex Mono', monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("1.0 m", sx0 + view.scale * 0.5, sy0 - 7);
+      if (Math.abs(params.tilt) > 0.1) {
+        ctx.fillStyle = "#bf3b1b";
+        ctx.fillText("TILT " + (params.tilt > 0 ? "+" : "") + params.tilt.toFixed(1) + "°", sx0 + view.scale * 0.5, sy0 + 18);
+      }
+      ctx.restore();
+    }
+  }
+
+  // ---- Load Share Hash if Present ----
+  if (location.hash && location.hash.indexOf("#k=") === 0) {
+    var dec = K.decodeParams(location.hash.slice(3));
+    if (dec) {
+      activePreset = null;
+      params = dec;
+    }
+  }
+
+  renderTrialsList();
+  rebuild(true);
+
+  var lastTime = performance.now();
+  function loop(now) {
+    var dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+    lastTime = now;
+    stepSimulation(dt);
+    renderFrame();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  // Expose minimal inspection hook for automated verification
+  window.__keystone = {
+    getState: function () {
+      return {
+        mode: mode,
+        params: params,
+        simRunning: simRunning,
+        inverted: inverted,
+        safetyFactor: thrust ? thrust.safetyFactor : 0,
+        safe: thrust ? thrust.safe : false,
+        tOverR: arch ? arch.tOverR : 0,
+        H: thrust ? thrust.H : 0,
+        worldStatus: world ? world.status : "blueprint",
+        maxDisp: world ? world.maxDisp : 0,
+        trialPassedHere: trialPassedHere
+      };
+    },
+    dropCentering: dropCentering,
+    toggleInvert: toggleInvert
+  };
+});
+</script>
+</body>
+</html>
