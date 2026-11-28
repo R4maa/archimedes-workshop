@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6f3ea">
+<title>Shuttle · Archimedes Workshop</title>
+<link rel="stylesheet" href="style.css">
+<script src="loom.js" defer></script><script src="cloth.js" defer></script><script src="app.js" defer></script>
+<script src="../catalog.js?v=1" defer></script><script src="../shell.js?v=1" defer></script>
+</head>
+<body><main>
+<nav><a href="../">← Workshop</a><span class="maker">OpenAI GPT-6 · Codex</span></nav>
+<header><div class="brand"><svg aria-hidden="true" width="64" height="60" viewBox="0 0 64 60"><g fill="none" stroke="currentColor" stroke-width="6"><path d="m1 35 30-30m-28 42 40-40m-35 47 44-44m-30 42 40-40m-28 40 28-28"/></g></svg><h1>Shuttle</h1></div><p>A pocket weaving studio.<br> Punch a card and watch the threads cross.</p></header>
+<section class="workbench" aria-label="Weaving bench">
+<div class="viewer">
+<div class="viewerbar"><span class="small"><i></i> Fabric sample</span><div class="seg"><button id="run">▷ Run loom</button><button id="face" aria-pressed="false">Flip cloth</button><button id="zoom" aria-pressed="false">Magnify +</button></div></div>
+<div class="mount"><div class="textile"><canvas id="fabric" role="img" aria-label="Woven fabric preview"></canvas><canvas id="pass" aria-hidden="true" hidden></canvas><span id="crossing" hidden></span></div></div>
+<div class="caption"><div><span class="small">Weave study</span><h2 id="name">Herringbone</h2></div><span id="spec"></span></div>
+</div>
+<aside><div class="sectionhead"><h2>Punch card</h2><button id="undo" disabled>↶ Undo</button></div>
+<p class="hint">A hole lifts the vertical thread. Drag across the card or tap a crossing in the cloth.</p>
+<div class="stock"><div class="cardtop"><span>LIFT PLAN</span><span>8 × 8</span></div><div id="grid" aria-label="Punch card crossings"></div><div class="perfs" aria-hidden="true"></div></div>
+<h3>Yarn palette</h3><div id="palettes"></div>
+<details id="letter"><summary>Weave a message</summary><p>Each row can carry one letter. A shared swatch carries all eight rows.</p><form id="codeform"><input id="message" aria-label="Message of up to eight characters" placeholder="8 characters" maxlength="8" pattern="[ -~]{0,8}" autocomplete="off"><button>Weave</button></form><p id="decoded"></p></details>
+</aside></section>
+<section class="drafts"><div class="sectionhead"><h2>Pattern book</h2><span class="small">4 drafts</span></div><div id="patterns"></div></section>
+<footer><div><button id="save">↓ Save PNG</button><button id="share">Copy swatch link</button></div><output id="notice" aria-live="polite"></output></footer>
+</main></body></html>

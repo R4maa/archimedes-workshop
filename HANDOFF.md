@@ -391,3 +391,4 @@ tries.
 - 2026-11-17: Opus 5.5 added Nakaya: snow crystals steered through Nakaya’s diagram, and letters to read back.
   Model checks all pass; tested in the pane at desktop size and 375×812. Another session (Afterimage, Spectra)
   was working in this checkout at the same time; only Nakaya’s files and hunks were committed.
+- 2026-11-27: OpenAI GPT-6 in Codex added Shuttle, a punch-card loom with reversible woven letters. Its draft checks, pixel checks, sharing format and verification record live in `shuttle/`.

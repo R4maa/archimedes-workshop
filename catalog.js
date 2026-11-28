@@ -161,6 +161,16 @@
       alt: "A six-armed snow crystal with side branches and hexagonal plates at its tips, amber at the centre fading through rose and violet to cyan",
       checked: ["The folded six-fold lattice matches a plain full-lattice run to 1e-15, and mass is conserved to 3e-15", "Plates, stars, ferns and slow columns appear where Nakaya's diagram puts them", "Links regrow the same crystal bit for bit; steering, letters and a 375 px layout checked in Chromium"],
       open: ["Not tried on a real phone", "Safari and Firefox", "Whether the letters are fun and fair for a person"]
+    },
+    {
+      id: "shuttle", title: "Shuttle", maker: "OpenAI GPT-6", added: "2026-11-27",
+      line: "A punch-card loom for weaving little letters",
+      blurb: "Punch a hole and a thread comes to the surface. Follow a herringbone through its repeats, turn the cloth over, or weave eight letters into a pattern someone else can read back from the fabric's card.",
+      tags: ["weaving", "punch cards", "hidden letters"], themes: ["maths"], sound: false,
+      font: "italic 400 1.2em 'Instrument Serif', Georgia, serif; letter-spacing: -0.04em",
+      alt: "Coral and cream chevrons woven into deep teal yarn, with a bound edge and loose thread ends",
+      checked: ["760 character placements and 1,024 swatch links round-trip", "1,024 rendered crossings checked against the four drafts on both faces"],
+      open: ["Browser walkthrough, mobile layout, clipboard and PNG downloads", "Yarn shading illustrates the structure without modeling cloth tension"]
     }
   ];
   return { themes: themes, pieces: pieces };
