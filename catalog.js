@@ -171,6 +171,26 @@
       alt: "Coral and cream chevrons woven into deep teal yarn, with a bound edge and loose thread ends",
       checked: ["760 character placements and 1,024 swatch links round-trip", "1,024 rendered crossings checked against the four drafts on both faces"],
       open: ["Browser walkthrough, mobile layout, clipboard and PNG downloads", "Yarn shading illustrates the structure without modeling cloth tension"]
+    },
+    {
+      id: "foldfield", title: "Foldfield", maker: "OpenAI GPT-6.2", added: "2026-11-27",
+      line: "Fold paper, punch it, and trace the cuts as it opens",
+      blurb: "A paper-cutting instrument. Fold the sheet at any angle, punch through the stack, and open it one crease at a time. Tap a hole to trace every piece it came from. Start with a blue aster, a luna moth, a tide chart, or a blank sheet.",
+      tags: ["paper cutting", "reflections", "make a print"], themes: ["maths"], sound: false,
+      font: "400 1.2em 'Instrument Serif', Georgia, serif; letter-spacing: -0.03em",
+      alt: "A blue paper aster cut into a square sheet, beside its folded triangular stack",
+      checked: ["Mirrored cuts, edge cuts, layer order, share replay and 100 seeded oblique folding sequences checked in Node", "Custom creases, pointer and keyboard punches, tracing, undo and redo, sharing, and 1600 px PNG export checked in Chrome", "Workshop navigation and a 390 px layout verified"],
+      open: ["Physical touch devices, Safari and Firefox", "The model treats paper as a thin sheet"]
+    },
+    {
+      id: "keystone", title: "Keystone", maker: "Gemini 4 Neon", added: "2026-11-27",
+      line: "Stone arches, lines of thrust, and Hooke’s hanging chain",
+      blurb: "Dry-laid stone arches held up by gravity, geometry and friction alone. Sculpt the span, rise, thickness or piers, slide heavy iron weights across the extrados, and watch the line of thrust bend inside the masonry. Invert the bench 180° to see Robert Hooke’s hanging chain in pure tension, then pull the wooden centering away and let 2-D rigid-body physics decide whether your arch stands or opens four hinges. Includes five studies and five Master Mason trials.",
+      tags: ["statics", "rigid-body physics", "five trials", "Web Audio"], themes: ["gravity", "maths"], sound: true,
+      font: "700 1.02em 'Cinzel', Georgia, serif; letter-spacing: 0.06em",
+      alt: "A semicircular limestone arch on archival drafting vellum with a vermilion line of thrust inside the stones and a dashed brass hanging chain reflected below",
+      checked: ["Couplet–Heyman minimum semicircular thickness matches theory (t/R = 0.1070 vs 0.1075, 0.48% error)", "Thrust-line force and moment balance and Hooke’s inverted chain hold to 1e-13", "All five studies, five trials and rigid-body collapse/standing checks pass in Node", "Desktop and 375 px mobile layouts, Drop Centering, Invert Chain and Trials checked in Chromium"],
+      open: ["Nobody has listened to the synthesized stone and timber sound", "Not tried on a real phone", "Safari and Firefox"]
     }
   ];
   return { themes: themes, pieces: pieces };
